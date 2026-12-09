@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ashen Minutes</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L24 16 L16 29 L8 16 Z' fill='%23FF8A32'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game"></canvas>
+
+      <div id="vignette-rewind" class="vignette"></div>
+      <div id="vignette-warn" class="vignette"></div>
+      <div id="letterbox"><div class="bar top"></div><div class="bar bottom"></div></div>
+
+      <!-- HUD -->
+      <div id="hud" class="hidden">
+        <div id="tutorial-hint" class="hidden" aria-live="polite"><div class="th-step"></div><div class="th-text"></div><div class="th-note"></div></div>
+        <div id="hud-top">
+          <div id="embers" aria-label="Embers restored">
+            <span id="ember-icon"></span>
+            <span id="ember-count">0/6</span>
+            <span id="level-name"></span>
+          </div>
+          <div id="objective"></div>
+        </div>
+        <div id="themes">
+          <span class="theme" id="theme-fire" title="Fire">
+            <svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z"/></svg>
+          </span>
+          <span class="theme" id="theme-shadow" title="Shadow">
+            <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18A7 7 0 0 1 12 3z"/></svg>
+          </span>
+          <span class="theme" id="theme-time" title="Time">
+            <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.5 6M3 4v5h5M12 7v5l3 3" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </div>
+        <div id="timer" class="ring-widget hidden">
+          <svg viewBox="0 0 64 64"><circle class="track" cx="32" cy="32" r="27"/><circle class="ring" cx="32" cy="32" r="27"/></svg>
+          <span class="ring-text">8</span>
+          <span class="ring-label">MINUTE</span>
+        </div>
+        <div id="prompt"></div>
+        <div id="subprompt"></div>
+        <div id="crosshair"></div>
+        <div id="subtitle" class="hidden"><span class="who"></span><span class="what"></span></div>
+      </div>
+
+      <div id="dialogue" class="hidden">
+        <div class="who"></div>
+        <div class="what"></div>
+        <div class="hint">SPACE ▸ &nbsp;&nbsp; ESC skip</div>
+      </div>
+
+      <div id="reading" class="hidden">
+        <div class="kicker">INSCRIPTION</div>
+        <div class="text"></div>
+        <div class="foot"></div>
+      </div>
+
+      <div id="card" class="hidden"><div id="card-kicker"></div><div id="card-title"></div></div>
+      <div id="flash-text" class="hidden"></div>
+
+      <!-- Screens -->
+      <!-- Title screen + main menu: one composition. TitleMenu.js moves the same #title-lockup
+           from the centre of the screen to the top while the rune buttons kindle beneath it. -->
+      <div id="screen-title" class="screen" data-phase="splash">
+        <div class="title-veil"></div>
+        <div class="menu-veil"></div>
+
+        <div id="title-lockup" class="title-lockup">
+          <h1 class="logo" aria-label="Ashen Minutes"><span class="logo-glow" aria-hidden="true">Ashen Minutes</span><span class="logo-text">Ashen Minutes</span></h1>
+          <div class="logo-sub">The Shadow Remembers</div>
+          <svg class="logo-flourish" viewBox="0 0 320 24" aria-hidden="true">
+            <path d="M8 12 H128 M192 12 H312" />
+            <path d="M128 12 C138 12 141 5 148 5 C154 5 155 10 151 11" />
+            <path d="M192 12 C182 12 179 19 172 19 C166 19 165 14 169 13" />
+            <path class="fill" d="M160 4 L168 12 L160 20 L152 12 Z" />
+            <circle class="fill" cx="8" cy="12" r="1.6" /><circle class="fill" cx="312" cy="12" r="1.6" />
+          </svg>
+        </div>
+
+        <div id="title-prompt" class="title-prompt"><span>Press any button to continue</span></div>
+
+        <nav id="main-menu" class="main-menu" aria-label="Main menu">
+          <div class="rb-slot"><button class="rune-btn" data-action="continue" id="btn-continue"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Continue<small class="rb-note">No saved journey yet</small></span></button></div>
+          <div class="rb-slot"><button class="rune-btn" data-action="new-game" id="btn-new"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">New Game</span></button></div>
+          <div class="rb-slot"><button class="rune-btn" data-action="settings"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Settings</span></button></div>
+          <div class="rb-slot"><button class="rune-btn" data-action="credits"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Credits</span></button></div>
+          <div class="rb-slot"><button class="rune-btn" data-action="quit"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Quit</span></button></div>
+        </nav>
+
+        <div class="menu-hints" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> Select</span><span><kbd>Enter</kbd> Confirm</span><span><kbd>Esc</kbd> Back</span></div>
+
+        <div id="title-confirm" class="title-confirm hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+          <div class="confirm-box">
+            <h2 id="confirm-title">Begin a new journey?</h2>
+            <p>The rooms you restored and the minutes you found will be forgotten.</p>
+            <div class="confirm-row">
+              <div class="rb-slot"><button class="rune-btn small" data-confirm="yes"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Begin Anew</span></button></div>
+              <div class="rb-slot"><button class="rune-btn small" data-confirm="no"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Keep It</span></button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- New Game → optional training. Same rune buttons, size and spacing as the main menu. -->
+        <div id="title-choice" class="title-confirm title-choice hidden" role="dialog" aria-modal="true" aria-labelledby="choice-title">
+          <div class="confirm-box">
+            <h2 id="choice-title">How will you begin?</h2>
+            <p>The training court teaches the controls, the shadows and your echo in a few minutes. You can leave it at any time.</p>
+            <div class="choice-col">
+              <div class="rb-slot"><button class="rune-btn" data-confirm="play"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Play Tutorial</span></button></div>
+              <div class="rb-slot"><button class="rune-btn" data-confirm="skip"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Skip Tutorial</span></button></div>
+            </div>
+            <div class="choice-hint"><kbd>Esc</kbd> Back</div>
+          </div>
+        </div>
+
+        <div id="title-farewell" class="title-farewell hidden">
+          <div class="farewell-line">The temple keeps its minutes.</div>
+          <div class="farewell-sub" id="farewell-sub">Your journey is saved. You can close this tab.</div>
+          <div class="farewell-back">Press any button to return</div>
+        </div>
+      </div>
+
+      <!-- Pause: themed after the pause reference. Same actions as before (Controls and Sound live in Settings). -->
+      <div id="screen-pause" class="screen rune-screen hidden">
+        <div class="pause-backdrop"></div>
+        <div class="rune-ring left" aria-hidden="true"></div><div class="rune-ring right" aria-hidden="true"></div>
+        <div class="ember-field" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="rune-wrap">
+          <div class="lockup" aria-hidden="true">
+            <div class="logo"><span class="logo-glow">Ashen Minutes</span><span class="logo-text">Ashen Minutes</span></div>
+            <div class="logo-sub">The Shadow Remembers</div>
+            <svg class="logo-flourish" viewBox="0 0 320 24"><path d="M8 12 H128 M192 12 H312" /><path d="M128 12 C138 12 141 5 148 5 C154 5 155 10 151 11" /><path d="M192 12 C182 12 179 19 172 19 C166 19 165 14 169 13" /><path class="fill" d="M160 4 L168 12 L160 20 L152 12 Z" /></svg>
+          </div>
+          <h2 class="rune-heading">Paused</h2>
+          <nav class="rune-list" aria-label="Pause menu">
+            <button class="rune-btn wide" data-action="resume"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Resume</span></button>
+            <button class="rune-btn wide story-only" data-action="restart-room"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Restart Puzzle</span></button>
+            <button class="rune-btn wide tut-only hidden" data-action="restart-room"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Restart Section</span></button>
+            <button class="rune-btn wide tut-only hidden" data-action="tutorial-restart"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Restart Tutorial</span></button>
+            <button class="rune-btn wide tut-only hidden" data-action="tutorial-skip"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Skip Tutorial</span></button>
+            <button class="rune-btn wide story-only" data-action="respawn"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Return to Checkpoint</span></button>
+            <button class="rune-btn wide" data-action="settings"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Settings</span></button>
+            <button class="rune-btn wide" data-action="main-menu"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Main Menu</span></button>
+            <button class="rune-btn wide story-only" data-action="quit-game"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Quit Game</span></button>
+          </nav>
+          <div class="menu-hints static" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Select</span><span><kbd>Esc</kbd> Resume</span></div>
+        </div>
+      </div>
+
+      <!-- End of the optional tutorial: into the story, or back to the menu. -->
+      <div id="screen-tutorial-done" class="screen rune-screen hidden">
+        <div class="pause-backdrop"></div>
+        <div class="rune-ring left" aria-hidden="true"></div><div class="rune-ring right" aria-hidden="true"></div>
+        <div class="ember-field" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="rune-wrap">
+          <div class="lockup" aria-hidden="true">
+            <div class="logo"><span class="logo-glow">Ashen Minutes</span><span class="logo-text">Ashen Minutes</span></div>
+            <div class="logo-sub">The Shadow Remembers</div>
+            <svg class="logo-flourish" viewBox="0 0 320 24"><path d="M8 12 H128 M192 12 H312" /><path d="M128 12 C138 12 141 5 148 5 C154 5 155 10 151 11" /><path d="M192 12 C182 12 179 19 172 19 C166 19 165 14 169 13" /><path class="fill" d="M160 4 L168 12 L160 20 L152 12 Z" /></svg>
+          </div>
+          <div class="victory-kicker">The training court</div>
+          <h2 class="rune-heading">Training Complete</h2>
+          <p class="victory-stats tdone-text">You know the light, the shadow and the minute. The temple is waiting.</p>
+          <nav class="rune-list" aria-label="Training complete">
+            <button class="rune-btn wide" data-action="tutorial-story"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Begin the Story</span></button>
+            <button class="rune-btn wide" data-action="main-menu"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Main Menu</span></button>
+          </nav>
+          <div class="menu-hints static" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Select</span></div>
+        </div>
+      </div>
+
+      <!-- Completion: shown once, when the ending finishes. The time is the run's play clock. -->
+      <div id="screen-victory" class="screen rune-screen hidden">
+        <div class="pause-backdrop"></div>
+        <div class="rune-ring left" aria-hidden="true"></div><div class="rune-ring right" aria-hidden="true"></div>
+        <div class="ember-field" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="rune-wrap">
+          <div class="lockup" aria-hidden="true">
+            <div class="logo"><span class="logo-glow">Ashen Minutes</span><span class="logo-text">Ashen Minutes</span></div>
+            <div class="logo-sub">The Shadow Remembers</div>
+            <svg class="logo-flourish" viewBox="0 0 320 24"><path d="M8 12 H128 M192 12 H312" /><path d="M128 12 C138 12 141 5 148 5 C154 5 155 10 151 11" /><path d="M192 12 C182 12 179 19 172 19 C166 19 165 14 169 13" /><path class="fill" d="M160 4 L168 12 L160 20 L152 12 Z" /></svg>
+          </div>
+          <div class="victory-kicker">The Heart Ember burns backwards</div>
+          <h2 class="rune-heading">Journey Complete</h2>
+          <div class="victory-time"><span class="vt-label">Time</span><span id="victory-time">0:00</span></div>
+          <p id="victory-stats" class="victory-stats"></p>
+          <nav class="rune-list" aria-label="Completion">
+            <button class="rune-btn wide" data-action="main-menu"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Return to Main Menu</span></button>
+            <button class="rune-btn wide" data-action="restart"><span class="rb-art rb-normal"></span><span class="rb-art rb-hover"></span><span class="rb-art rb-pressed"></span><span class="rb-label">Restart Game</span></button>
+          </nav>
+          <div class="menu-hints static" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Select</span></div>
+        </div>
+      </div>
+
+      <div id="screen-controls" class="screen overlay hidden">
+        <div class="panel">
+          <h2>Controls</h2>
+          <table class="controls">
+            <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Move relative to the camera — you carry the light, so walking moves every shadow</td></tr>
+            <tr><td><kbd>Shift</kbd></td><td>Run</td></tr>
+            <tr><td><kbd>Mouse</kbd> / <kbd>Wheel</kbd></td><td>Look / camera distance (click the game to capture the mouse)</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Kindle a sconce · slide a stone at its lever · read</td></tr>
+            <tr><td><kbd>R</kbd></td><td>Mark a minute · press again to let your echo walk it</td></tr>
+            <tr><td><kbd>Q</kbd> hold</td><td>Focus: every shadow's edge, and where each unlit sconce would cast</td></tr>
+            <tr><td><kbd>Space</kbd></td><td>Hop · advance dialogue</td></tr>
+            <tr><td><kbd>Backspace</kbd></td><td>Restart the current room (doors stay open)</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Pause · skip cutscene</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Mute</td></tr>
+          </table>
+          <div class="menu"><button data-action="close-overlay" class="primary">Back</button></div>
+        </div>
+      </div>
+
+      <div id="screen-settings" class="screen overlay hidden">
+        <div class="panel settings">
+          <h2>Settings</h2>
+          <div class="preset-row">
+            <button data-preset="low">Low</button>
+            <button data-preset="medium">Medium</button>
+            <button data-preset="high">High</button>
+          </div>
+          <div class="setting"><label>Render scale <span data-out="renderScale"></span></label><input type="range" min="0.5" max="1.5" step="0.05" data-key="renderScale"></div>
+          <div class="setting"><label>Shadows</label><input type="checkbox" data-key="shadows"></div>
+          <div class="setting"><label>Bloom glow</label><input type="checkbox" data-key="bloom"></div>
+          <div class="setting"><label>Particles <span data-out="particles"></span></label><input type="range" min="0.25" max="1" step="0.05" data-key="particles"></div>
+          <div class="setting"><label>Real lights <span data-out="lights"></span></label><input type="range" min="2" max="8" step="1" data-key="lights"></div>
+          <div class="setting"><label>Mouse sensitivity <span data-out="sensitivity"></span></label><input type="range" min="0.3" max="2.5" step="0.05" data-key="sensitivity"></div>
+          <div class="setting"><label>Invert mouse Y</label><input type="checkbox" data-key="invertY"></div>
+          <div class="setting"><label>Camera assist near stones</label><input type="checkbox" data-key="cameraAssist"></div>
+          <div class="setting"><label>Show FPS</label><input type="checkbox" data-key="showFps"></div>
+          <p class="small" id="perf-readout"></p>
+          <div class="menu row">
+            <button data-action="controls">Controls</button>
+            <button data-action="mute" class="mute-btn">Sound: On</button>
+            <button data-action="close-overlay" class="primary">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="screen-credits" class="screen overlay hidden">
+        <div class="panel credits">
+          <h2>Credits</h2>
+          <p><b>Ashen Minutes</b> — design, code, story, models and sound by <span class="author">Huzefa</span>.</p>
+          <p>Models, particles and most sounds are generated in code at runtime. The menu, dialogue and stone artwork comes from the author's own reference sheets.</p>
+          <p class="small">Fire ambience: “fire.crackling” by dobroide (freesound.org/s/4211) and “Fire_Forest_Inferno” by Dynamicell (freesound.org/s/17548), CC BY 4.0 — band-limited, softened and looped.</p>
+          <p class="small">Built with Three.js (MIT) and Vite (MIT). Typefaces: Cinzel, Cinzel Decorative and Inter (SIL Open Font License 1.1).</p>
+          <div class="menu"><button data-action="close-overlay" class="primary">Back</button></div>
+        </div>
+      </div>
+
+      <div id="fps" class="hidden"></div>
+      <div id="fade"></div>
+      <div id="loading">Kindling…</div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
